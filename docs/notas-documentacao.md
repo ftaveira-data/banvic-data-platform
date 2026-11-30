@@ -75,11 +75,13 @@ Portas expostas **apenas em 127.0.0.1**: 5432 (Postgres/Power BI), 8080 (Airflow
 - A senha do `pipeline-svc` existe em dois arquivos locais (`tfvars` e `.env`); em produção, cofre único (Vault/Key Vault).
 - Logs remotos gravados com a mesma credencial do pipeline; ideal seria usuário dedicado só ao bucket de logs.
 
-### Pendências da revisão de segurança
-- [ ] Trocar **todas** as senhas antes da entrega (algumas apareceram em prints durante o desenvolvimento). Postgres exige `ALTER USER` além do Secret.
-- [ ] `secret_wo` (atributo write-only) no usuário do MinIO, para tirar a senha do state.
-- [ ] Usuários do Postgres por função (loader, dbt, leitura para o Power BI) em vez de `banvic_admin` para tudo.
-- [ ] `dags.gitSync.maxFailures` para tolerar DNS indisponível logo após religar o cluster.
+### Decisões da revisão de segurança (30/11)
+- **Senhas não serão trocadas**: elas não vão para o repositório; o avaliador usa as próprias (a partir do `terraform.tfvars.example`), e o cluster local é descartável. Cuidados mantidos: não reaproveitar as senhas e não mostrar `tfvars`/`.env`/`plan` no vídeo.
+- [ ] `dags.gitSync.maxFailures` para tolerar DNS indisponível logo após religar o cluster (baixo risco; entra na próxima mudança de infra).
+- **Fora do escopo da entrega** (ir para "Limitações conhecidas e próximos passos" no README):
+  - Usuários do Postgres por função (`loader` escreve no raw; `transformer` lê raw e escreve staging/marts; `reader` só lê marts, sem acesso ao staging com dados pessoais) em vez de `banvic_admin` para tudo.
+  - `secret_wo` (atributo write-only) no usuário do MinIO, para tirar a senha do state.
+  - Backend remoto e criptografado para o tfstate.
 
 ---
 
@@ -183,7 +185,30 @@ Referência = último dia do mês, ou a data de corte no mês parcial.
 | 08-dbeaver-evolucao-churn-2022.png | Evolução mensal do churn em 2022 |
 | 09-dbeaver-clientes-em-risco-nomes-ficticios.png | Lista de ação "em risco" (**nomes fictícios**) |
 
+| 10-ci-execucao-1-falhas-detectadas.png | CI #1: Terraform (fmt) e DAGs falharam — erros pegos antes do merge |
+| 11-ci-execucao-2-sucesso.png | CI #2: os 4 jobs verdes após as correções |
+| 12-ci-historico-execucoes.png | Histórico: falha → correção → sucesso no mesmo PR |
+
 > Não publicar: qualquer print com `terraform.tfvars`, `.env` ou saída de `terraform plan` (expõem senhas).
+
+---
+
+## 8.1 CI (GitHub Actions) — `.github/workflows/ci.yml`
+
+Roda a cada PR para `dev`/`main` e a cada push na `main`. Quatro jobs em paralelo, **sem cluster**, com as **mesmas versões** do ambiente:
+
+| Job | Verificação |
+|---|---|
+| Terraform | `fmt -check -recursive` + `init -backend=false` + `validate` (1.17.2) |
+| DAGs | `pytest tests/dags` com Airflow 3.2.2 + providers (constraints oficiais): import sem erros, DAGs presentes, ordem das 6 tasks, retries, `max_active_runs=1`, sensor em `reschedule` |
+| dbt | `dbt parse` (credenciais fictícias: parse não conecta no banco) |
+| Docker | build da imagem `banvic-pipeline` numa máquina limpa |
+
+**1ª execução falhou e pegou dois problemas reais:**
+1. `airflow.tf` fora do padrão do `terraform fmt` (exit code 3).
+2. No Airflow 3, `DagBag.get_dag()` consulta o banco de metadados (`no such table: dag` no CI). Correção: ler a estrutura por `dagbag.dags[...]`, sem banco.
+
+2ª execução: 4/4 verdes. Os testes de DAG protegem **decisões de projeto** (retries, sensor não-bloqueante, ordem das etapas) contra regressões futuras.
 
 ---
 

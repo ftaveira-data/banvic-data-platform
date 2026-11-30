@@ -1,0 +1,84 @@
+version: 2
+
+models:
+  - name: dim_clientes
+    description: "Clientes, sem dados pessoais sensiveis (LGPD). Inclui membro 'Cliente nao cadastrado'."
+    columns:
+      - name: cod_cliente
+        data_tests: [unique, not_null]
+
+  - name: dim_agencias
+    description: "Agencias do BanVic."
+    columns:
+      - name: cod_agencia
+        data_tests: [unique, not_null]
+
+  - name: dim_colaboradores
+    description: "Colaboradores e a agencia em que trabalham."
+    columns:
+      - name: cod_colaborador
+        data_tests: [unique, not_null]
+
+  - name: dim_datas
+    description: "Calendario diario, anos completos, com marcacao do mes parcial."
+    columns:
+      - name: data
+        data_tests: [unique, not_null]
+
+  - name: fct_transacoes
+    description: "Uma linha por transacao, com as chaves de todas as dimensoes."
+    columns:
+      - name: cod_transacao
+        data_tests: [unique, not_null]
+      - name: cod_cliente
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_clientes')
+                field: cod_cliente
+      - name: cod_agencia
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_agencias')
+                field: cod_agencia
+      - name: cod_colaborador
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_colaboradores')
+                field: cod_colaborador
+      - name: data_transacao
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_datas')
+                field: data
+
+  - name: fct_propostas_credito
+    description: "Uma linha por proposta de credito, com a etapa do funil."
+    columns:
+      - name: cod_proposta
+        data_tests: [unique, not_null]
+      - name: cod_cliente
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_clientes')
+                field: cod_cliente
+      - name: etapa_funil
+        data_tests: [not_null]
+
+  - name: mart_clientes_mensal
+    description: "Situacao de cada cliente em cada mes (regua: <30 Ativo, 30-59 Em risco, 60+ Churn)."
+    columns:
+      - name: id_cliente_mes
+        data_tests: [unique, not_null]
+      - name: dias_sem_transacao
+        data_tests: [not_null]
+      - name: status_cliente
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Ativo", "Em risco", "Churn"]

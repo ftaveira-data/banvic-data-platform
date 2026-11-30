@@ -1,0 +1,66 @@
+# Projeto Meltano do BanVic: MinIO (raw) -> Postgres (schema raw)
+# Nenhum segredo aqui: credenciais e enderecos chegam por variaveis de ambiente
+#   TAP_S3_CSV_AWS_ENDPOINT_URL, TAP_S3_CSV_AWS_ACCESS_KEY_ID, TAP_S3_CSV_AWS_SECRET_ACCESS_KEY
+#   TARGET_POSTGRES_HOST, TARGET_POSTGRES_PORT, TARGET_POSTGRES_USER, TARGET_POSTGRES_PASSWORD
+#   BANVIC_DT (particao a carregar, ex.: 2026-11-27)
+version: 1
+default_environment: prod
+project_id: banvic-data-platform
+send_anonymous_usage_stats: false
+
+environments:
+  - name: prod
+
+plugins:
+  extractors:
+    - name: tap-s3-csv
+      variant: s7clarke10
+      pip_url: git+https://github.com/s7clarke10/pipelinewise-tap-s3-csv.git@8ddb80309cb7968481cc708cd8b8cc64e2c9d86a
+      config:
+        bucket: raw
+        start_date: "2000-01-01T00:00:00Z"
+        tables:
+          - table_name: agencias
+            search_prefix: banvic/dt=${BANVIC_DT}
+            search_pattern: '/agencias\.csv$'
+            key_properties: [cod_agencia]
+            delimiter: ","
+          - table_name: clientes
+            search_prefix: banvic/dt=${BANVIC_DT}
+            search_pattern: '/clientes\.csv$'
+            key_properties: [cod_cliente]
+            delimiter: ","
+          - table_name: colaborador_agencia
+            search_prefix: banvic/dt=${BANVIC_DT}
+            search_pattern: '/colaborador_agencia\.csv$'
+            key_properties: [cod_colaborador, cod_agencia]
+            delimiter: ","
+          - table_name: colaboradores
+            search_prefix: banvic/dt=${BANVIC_DT}
+            search_pattern: '/colaboradores\.csv$'
+            key_properties: [cod_colaborador]
+            delimiter: ","
+          - table_name: contas
+            search_prefix: banvic/dt=${BANVIC_DT}
+            search_pattern: '/contas\.csv$'
+            key_properties: [num_conta]
+            delimiter: ","
+          - table_name: propostas_credito
+            search_prefix: banvic/dt=${BANVIC_DT}
+            search_pattern: '/propostas_credito\.csv$'
+            key_properties: [cod_proposta]
+            delimiter: ","
+          - table_name: transacoes
+            search_prefix: banvic/dt=${BANVIC_DT}
+            search_pattern: '/transacoes\.csv$'
+            key_properties: [cod_transacao]
+            delimiter: ","
+
+  loaders:
+    - name: target-postgres
+      variant: meltanolabs
+      pip_url: meltanolabs-target-postgres==0.8.1
+      config:
+        database: banvic_dw
+        default_target_schema: raw
+        add_record_metadata: true

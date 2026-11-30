@@ -76,4 +76,7 @@ dags:
 secret:
   - envName: AIRFLOW_CONN_MINIO_DEFAULT
     secretName: banvic-airflow-conn-minio
-    secretKey: AIRFLOW_CONN_MINIO_DEFAULT    
+    secretKey: AIRFLOW_CONN_MINIO_DEFAULT
+  - envName: AIRFLOW_CONN_WAREHOUSE_DEFAULT
+    secretName: banvic-airflow-conn-warehouse
+    secretKey: AIRFLOW_CONN_WAREHOUSE_DEFAULT   

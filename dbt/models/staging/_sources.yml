@@ -1,0 +1,38 @@
+version: 2
+
+sources:
+  - name: banvic_raw
+    description: "Copias das tabelas do ERP do BanVic, carregadas pelo Meltano."
+    schema: raw
+    config:
+      # Atualidade: o pipeline roda todo dia; carga com mais de 26h e um alerta
+      loaded_at_field: _sdc_batched_at
+      freshness:
+        warn_after: {count: 26, period: hour}
+        error_after: {count: 50, period: hour}
+    tables:
+      - name: agencias
+        columns:
+          - name: cod_agencia
+            data_tests: [unique, not_null]
+      - name: clientes
+        columns:
+          - name: cod_cliente
+            data_tests: [unique, not_null]
+      - name: colaborador_agencia
+      - name: colaboradores
+        columns:
+          - name: cod_colaborador
+            data_tests: [unique, not_null]
+      - name: contas
+        columns:
+          - name: num_conta
+            data_tests: [unique, not_null]
+      - name: propostas_credito
+        columns:
+          - name: cod_proposta
+            data_tests: [unique, not_null]
+      - name: transacoes
+        columns:
+          - name: cod_transacao
+            data_tests: [unique, not_null]

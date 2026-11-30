@@ -21,6 +21,14 @@ COPY meltano/meltano.yml ./meltano.yml
 # o pod sobe pronto, sem baixar nada da internet
 RUN meltano install
 
+# dbt em ambiente Python isolado: evita conflito de dependencias com o Meltano
+RUN python -m venv /opt/dbt \
+    && /opt/dbt/bin/pip install --no-cache-dir "dbt-core==1.12.7" "dbt-postgres==1.11.0"
+
+ENV DBT_PROFILES_DIR=/project/dbt \
+    DBT_PROJECT_DIR=/project/dbt
+COPY dbt/ ./dbt/
+
 # Execucao como usuario nao-root
 RUN useradd --uid 1000 --create-home pipeline \
     && chown -R pipeline:pipeline /project

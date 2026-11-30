@@ -1,0 +1,70 @@
+version: 2
+
+models:
+  - name: stg_banvic__agencias
+    description: "Agencias do BanVic, tipadas e padronizadas."
+    columns:
+      - name: cod_agencia
+        data_tests: [unique, not_null]
+      - name: tipo_agencia
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Física", "Digital"]
+
+  - name: stg_banvic__clientes
+    description: "Clientes do BanVic. Contem dados pessoais (LGPD): restrito ao staging."
+    columns:
+      - name: cod_cliente
+        data_tests: [unique, not_null]
+      - name: uf
+        description: "UF extraida do final do endereco (padrao 'Cidade / UF')."
+        data_tests: [not_null]
+
+  - name: stg_banvic__colaboradores
+    description: "Colaboradores do BanVic. Contem dados pessoais (LGPD): restrito ao staging."
+    columns:
+      - name: cod_colaborador
+        data_tests: [unique, not_null]
+
+  - name: stg_banvic__colaborador_agencia
+    description: "Vinculo entre colaborador e agencia."   
+    columns:
+      - name: cod_colaborador
+        data_tests: [not_null]
+      - name: cod_agencia
+        data_tests: [not_null]
+
+  - name: stg_banvic__contas
+    description: "Contas correntes: ligam cada transacao ao cliente, agencia e gerente."
+    columns:
+      - name: num_conta
+        data_tests: [unique, not_null]
+      - name: cod_cliente
+        data_tests: [not_null]
+
+  - name: stg_banvic__propostas_credito
+    description: "Propostas de credito e etapa do funil."
+    columns:
+      - name: cod_proposta
+        data_tests: [unique, not_null]
+      - name: status_proposta
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Enviada", "Em análise", "Validação documentos", "Aprovada"]
+
+  - name: stg_banvic__transacoes
+    description: "Transacoes das contas correntes, com categoria agrupada."
+    columns:
+      - name: cod_transacao
+        data_tests: [unique, not_null]
+      - name: transacao_em_utc
+        data_tests: [not_null]
+      - name: valor_transacao
+        data_tests: [not_null]
+      - name: categoria_transacao
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Compras", "Pix", "Saques", "Transferencias", "Depositos", "Pagamentos", "Estornos"]

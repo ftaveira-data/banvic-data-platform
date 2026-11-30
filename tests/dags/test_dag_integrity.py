@@ -32,7 +32,7 @@ def test_dags_esperadas_existem(dagbag):
 
 
 def test_ingestao_tem_as_tasks_na_ordem_certa(dagbag):
-    dag = dagbag.get_dag("banvic_ingestao")
+    dag = dagbag.dags["banvic_ingestao"]
     ordem = [
         "espera_export_erp",
         "descompacta_para_raw",
@@ -49,15 +49,15 @@ def test_ingestao_tem_as_tasks_na_ordem_certa(dagbag):
 
 
 def test_ingestao_tem_retries(dagbag):
-    dag = dagbag.get_dag("banvic_ingestao")
+    dag = dagbag.dags["banvic_ingestao"]
     for task in dag.tasks:
         assert task.retries >= 1, f"{task.task_id} sem retries"
 
 
 def test_ingestao_nao_permite_execucoes_concorrentes(dagbag):
-    assert dagbag.get_dag("banvic_ingestao").max_active_runs == 1
+    assert dagbag.dags["banvic_ingestao"].max_active_runs == 1
 
 
 def test_sensor_nao_bloqueia_worker(dagbag):
-    sensor = dagbag.get_dag("banvic_ingestao").get_task("espera_export_erp")
+    sensor = dagbag.dags["banvic_ingestao"].get_task("espera_export_erp")
     assert sensor.mode == "reschedule"

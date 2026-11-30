@@ -1,0 +1,14 @@
+# Nada de segredos, estado ou dados locais dentro das imagens
+.git
+.env
+*.env
+**/*.tfvars
+**/*.tfstate*
+**/.terraform
+data/
+infra/
+powerbi/
+analysis/
+docs/
+**/__pycache__
+**/.meltano

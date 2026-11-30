@@ -1,0 +1,24 @@
+name: banvic
+version: "1.0.0"
+config-version: 2
+profile: banvic
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: target
+clean-targets: [target, dbt_packages]
+
+models:
+  banvic:
+    # Limpeza e tipagem, sem regra de negocio: views (consulta salva, sem copia)
+    staging:
+      +schema: staging
+      +materialized: view
+    # Estrela consumida pelo Power BI: tabelas (leitura rapida)
+    marts:
+      +schema: marts
+      +materialized: table
+
+flags:
+  send_anonymous_usage_stats: false

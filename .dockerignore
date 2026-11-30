@@ -12,3 +12,5 @@ analysis/
 docs/
 **/__pycache__
 **/.meltano
+dbt/target
+dbt/logs

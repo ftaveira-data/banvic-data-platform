@@ -14,6 +14,8 @@ resource "kubernetes_secret_v1" "pipeline_env" {
     TAP_S3_CSV_AWS_SECRET_ACCESS_KEY = var.minio_pipeline_password
     TARGET_POSTGRES_USER             = module.warehouse.username
     TARGET_POSTGRES_PASSWORD         = var.warehouse_db_password
+    DBT_USER                         = module.warehouse.username
+    DBT_PASSWORD                     = var.warehouse_db_password
   }
 }
 

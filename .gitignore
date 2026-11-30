@@ -44,3 +44,5 @@ Thumbs.db
 
 # Arquivos de referencia de charts (consulta local)
 *-chart-defaults.yaml
+
+dbt/.user.yml

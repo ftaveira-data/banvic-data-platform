@@ -36,7 +36,7 @@ BUCKET_RAW = "raw"
 PREFIXO = "banvic"
 
 # Imagem do pipeline (carregada no cluster com kind load)
-IMAGEM_PIPELINE = "banvic-pipeline:0.1.0"
+IMAGEM_PIPELINE = "banvic-pipeline:0.2.0"
 
 # Contrato de dados: o export do ERP deve conter exatamente estas tabelas
 TABELAS_ESPERADAS = {
@@ -149,6 +149,28 @@ def banvic_ingestao():
         on_finish_action="delete_succeeded_pod",  # pods com falha ficam para investigacao
     )
 
+    transforma_dbt = KubernetesPodOperator(
+        task_id="transforma_dbt",
+        name="banvic-dbt",
+        namespace="orchestration",
+        image=IMAGEM_PIPELINE,
+        image_pull_policy="IfNotPresent",
+        cmds=["/opt/dbt/bin/dbt"],
+        # build = roda os modelos E os testes, na ordem do grafo de dependencias
+        arguments=["build"],
+        env_vars={
+            "DBT_HOST": "warehouse.warehouse.svc.cluster.local",
+            "DBT_PORT": "5432",
+        },
+        env_from=[k8s.V1EnvFromSource(secret_ref=k8s.V1SecretEnvSource(name="banvic-pipeline-env"))],
+        container_resources=k8s.V1ResourceRequirements(
+            requests={"cpu": "250m", "memory": "512Mi"},
+            limits={"memory": "1Gi"},
+        ),
+        get_logs=True,
+        on_finish_action="delete_succeeded_pod",
+    )        
+
     @task
     def valida_carga(linhas_arquivo: dict[str, int], inicio_carga: str) -> None:
         hook = PostgresHook(postgres_conn_id=WAREHOUSE_CONN_ID)
@@ -175,7 +197,7 @@ def banvic_ingestao():
     inicio = marca_inicio_carga()
     validacao = valida_carga(linhas, inicio)
 
-    espera_export >> linhas >> inicio >> carrega_warehouse >> validacao
+    espera_export >> linhas >> inicio >> carrega_warehouse >> validacao >> transforma_dbt
 
 
 banvic_ingestao()

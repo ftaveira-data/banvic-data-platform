@@ -1,0 +1,72 @@
+# CI: verificacoes que rodam a cada PR, sem precisar do cluster
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    name: Terraform (fmt + validate)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false
+      - run: terraform validate
+
+  dags:
+    name: DAGs (integridade)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instala Airflow 3.2.2 e providers (com constraints oficiais)
+        run: |
+          pip install "apache-airflow==3.2.2" \
+            apache-airflow-providers-amazon \
+            apache-airflow-providers-cncf-kubernetes \
+            apache-airflow-providers-postgres \
+            pytest \
+            --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-3.2.2/constraints-3.12.txt"
+      - name: Testes de integridade das DAGs
+        env:
+          AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+        run: pytest tests/dags -v
+
+  dbt:
+    name: dbt (parse)
+    runs-on: ubuntu-latest
+    env:
+      # parse nao conecta no banco: valores ficticios so para o profile ser valido
+      DBT_HOST: localhost
+      DBT_USER: ci
+      DBT_PASSWORD: ci
+      DBT_PROFILES_DIR: dbt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "dbt-core==1.12.7" "dbt-postgres==1.11.0"
+      - run: dbt parse --project-dir dbt
+
+  docker:
+    name: Imagem banvic-pipeline (build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f docker/Dockerfile -t banvic-pipeline:ci .

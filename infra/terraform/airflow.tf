@@ -87,7 +87,7 @@ resource "helm_release" "airflow" {
 
   values = [file("${path.module}/values/airflow.yaml")]
 
-    set = [
+  set = [
     {
       name  = "dags.gitSync.branch"
       value = var.airflow_dags_branch
@@ -115,7 +115,7 @@ resource "helm_release" "airflow" {
   ]
 }
 
-  # Connection do Airflow com o MinIO, entregue como variavel de ambiente
+# Connection do Airflow com o MinIO, entregue como variavel de ambiente
 # AIRFLOW_CONN_MINIO_DEFAULT (o Airflow le qualquer AIRFLOW_CONN_<ID>)
 resource "kubernetes_secret_v1" "airflow_conn_minio" {
   metadata {

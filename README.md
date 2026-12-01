@@ -184,6 +184,16 @@ Linux/macOS: `openssl rand -base64 18 | tr -dc 'A-Za-z0-9'`.
 
 > Use apenas letras e números: as senhas compõem URLs de conexão.
 
+> **Salve os dois arquivos antes do próximo passo.** O Terraform lê o arquivo do disco, não o que está aberto no editor. As aspas do `terraform.tfvars` fazem parte da sintaxe e não da senha.
+
+Logins que você vai usar:
+
+| Onde | Usuário | Senha |
+|---|---|---|
+| MinIO Console (http://localhost:9001) | valor de `minio_root_user` | `minio_root_password` |
+| Airflow (http://localhost:8080) | `admin` | `airflow_admin_password` |
+| Warehouse (`localhost:5432`, banco `banvic_dw`) | `banvic_admin` | `warehouse_db_password` |
+
 ### Passo 5: provisionar a plataforma
 
 ```powershell
@@ -216,7 +226,7 @@ kubectl get pods -A
 
 1. Abra o **Airflow** em http://localhost:8080 e entre com `admin` e a senha `airflow_admin_password` do `terraform.tfvars`. Em até 1 minuto as DAGs `banvic_ingestao` e `banvic_smoke_test` aparecem (sincronizadas do GitHub).
 2. **Ative** a DAG `banvic_ingestao`.
-3. **Simule o ERP** entregando o export de uma data (no passado ou hoje):
+3. **Simule o ERP** entregando o export de uma data (no passado ou hoje). Rode **na raiz do repositório**, onde ficam `scripts/` e o `.env`:
 
    ```powershell
    .\scripts\entrega_erp.ps1 -Data 2026-11-27
@@ -507,6 +517,8 @@ Esta é uma prova de conceito local. Num ambiente de produção, os próximos pa
 | A primeira task falha após religar a máquina (`Could not resolve host`) | DNS do cluster ainda subindo; o retry automático resolve |
 | Execução manual fica "Executando" com tasks sem status | Data lógica no futuro. Use uma data passada |
 | DAG nova não aparece | O Airflow procura arquivos novos a cada 30 s; confirme que o commit está na branch sincronizada |
+| `SignatureDoesNotMatch` no `terraform apply`, ou `invalid login` no MinIO/Airflow | O cluster foi criado com senhas diferentes das que estão hoje no `terraform.tfvars` (ex.: arquivo não salvo antes do primeiro `apply`). Salve o arquivo, rode `kind delete cluster --name banvic`, apague `terraform.tfstate*` e refaça a partir do passo 2 |
+| `.\scripts\entrega_erp.ps1` não é reconhecido | O terminal não está na raiz do repositório (ex.: ficou em `infra/terraform`). Volte com `cd` para a raiz |
 
 ---
 

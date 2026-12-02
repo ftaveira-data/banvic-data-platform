@@ -148,8 +148,8 @@ O nó `banvic-control-plane` deve aparecer como `Ready`.
 A imagem `banvic-pipeline` contém o Meltano e o dbt, cada um em seu ambiente Python.
 
 ```powershell
-docker build -f docker/Dockerfile -t banvic-pipeline:0.2.0 .
-docker save banvic-pipeline:0.2.0 --platform linux/amd64 -o banvic-pipeline.tar
+docker build -f docker/Dockerfile -t banvic-pipeline:0.3.0 .
+docker save banvic-pipeline:0.3.0 --platform linux/amd64 -o banvic-pipeline.tar
 kind load image-archive banvic-pipeline.tar --name banvic
 Remove-Item banvic-pipeline.tar        # Linux/macOS: rm banvic-pipeline.tar
 ```

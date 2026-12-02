@@ -74,6 +74,7 @@ models:
     description: "Situacao de cada cliente em cada mes (regua: <30 Ativo, 30-59 Em risco, 60+ Churn)."
     columns:
       - name: id_cliente_mes
+        data_tests: [unique, not_null]
       - name: cod_agencia
         description: "Agencia da conta do cliente (a mais antiga, se houver mais de uma)."
         data_tests:
@@ -82,7 +83,6 @@ models:
               arguments:
                 to: ref('dim_agencias')
                 field: cod_agencia
-                data_tests: [unique, not_null]
       - name: dias_sem_transacao
         data_tests: [not_null]
       - name: status_cliente

@@ -1,0 +1,21 @@
+version: 2
+
+seeds:
+  - name: incidentes_dados
+    description: >
+      Janelas de tempo (horario de Sao Paulo) com dados suspeitos, identificadas
+      na analise exploratoria. As transacoes dentro delas NAO sao apagadas:
+      recebem transacao_atipica = true na fct_transacoes. Novo incidente = nova linha.
+    config:
+      column_types:
+        cod_incidente: integer
+        inicio_local: timestamp
+        fim_local: timestamp
+        descricao: text
+    columns:
+      - name: cod_incidente
+        data_tests: [unique, not_null]
+      - name: inicio_local
+        data_tests: [not_null]
+      - name: fim_local
+        data_tests: [not_null]

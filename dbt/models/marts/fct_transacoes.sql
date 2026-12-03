@@ -7,6 +7,12 @@ with transacoes as (
 
 contas as (
     select * from {{ ref('stg_banvic__contas') }}
+),
+
+-- Janelas com dados suspeitos (seed). Marcamos em vez de apagar: o raw segue integro
+-- e cada analise decide se inclui ou nao essas transacoes.
+incidentes as (
+    select * from {{ ref('incidentes_dados') }}
 )
 
 select
@@ -21,6 +27,12 @@ select
     transacoes.categoria_transacao,
     transacoes.valor_transacao,
     case when transacoes.valor_transacao >= 0 then 'Entrada' else 'Saída' end as sentido,
-    abs(transacoes.valor_transacao)                        as valor_absoluto
+    abs(transacoes.valor_transacao)                        as valor_absoluto,
+    exists (
+        select 1
+        from incidentes
+        where {{ to_local('transacoes.transacao_em_utc') }} >= incidentes.inicio_local
+          and {{ to_local('transacoes.transacao_em_utc') }} <  incidentes.fim_local
+    )                                                      as transacao_atipica
 from transacoes
 left join contas using (num_conta)

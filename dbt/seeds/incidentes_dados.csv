@@ -1,0 +1,2 @@
+cod_incidente,inicio_local,fim_local,descricao
+1,2022-12-29 20:00:00,2022-12-30 00:00:00,"Lote atipico: cerca de 18 mil transacoes entre 20h e 22h de 29/12/2022 (28% do historico), contra 40 a 420 por hora no restante do dia"

@@ -30,6 +30,9 @@ models:
     columns:
       - name: cod_transacao
         data_tests: [unique, not_null]
+      - name: transacao_atipica
+        description: "true se a transacao cai numa janela de incidente (seed incidentes_dados). Excluir dos KPIs de volume."
+        data_tests: [not_null]
       - name: cod_cliente
         data_tests:
           - not_null

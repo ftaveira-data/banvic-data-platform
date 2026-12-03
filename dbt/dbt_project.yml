@@ -20,5 +20,10 @@ models:
       +schema: marts
       +materialized: table
 
+seeds:
+  banvic:
+    # Tabelas de referencia mantidas no repositorio (ex.: incidentes de dados)
+    +schema: staging
+
 flags:
   send_anonymous_usage_stats: false

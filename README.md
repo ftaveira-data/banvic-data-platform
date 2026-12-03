@@ -148,8 +148,8 @@ O nó `banvic-control-plane` deve aparecer como `Ready`.
 A imagem `banvic-pipeline` contém o Meltano e o dbt, cada um em seu ambiente Python.
 
 ```powershell
-docker build -f docker/Dockerfile -t banvic-pipeline:0.3.0 .
-docker save banvic-pipeline:0.3.0 --platform linux/amd64 -o banvic-pipeline.tar
+docker build -f docker/Dockerfile -t banvic-pipeline:0.4.0 .
+docker save banvic-pipeline:0.4.0 --platform linux/amd64 -o banvic-pipeline.tar
 kind load image-archive banvic-pipeline.tar --name banvic
 Remove-Item banvic-pipeline.tar        # Linux/macOS: rm banvic-pipeline.tar
 ```
@@ -444,7 +444,7 @@ Reexecutar o pipeline para o mesmo dia produz exatamente o mesmo resultado.
 |---|---|---|
 | 1 | **Cliente 528**: tem conta e 78 transações, mas não está no cadastro | Membro desconhecido na `dim_clientes` (nenhuma transação perdida) + alerta permanente |
 | 2 | Dados vão de **27/02/2010 a 15/01/2023** | Data de corte calculada |
-| 3 | **2022 concentra metade das transações** (36.506 de 72 mil) | Em investigação: crescimento real ou efeito dos dados |
+| 3 | **2022 concentra metade das transações** (36.506 de 72 mil). A causa é um **lote atípico**: cerca de 18 mil transações entre 20h e 22h de 29/12/2022 (28% de todo o histórico), contra 40 a 420 por hora no resto do dia | Marcado, não apagado: seed `incidentes_dados` → coluna `transacao_atipica` na `fct_transacoes`. O Power BI exclui essas transações dos KPIs de volume. A régua de churn quase não muda (sem o dia 29 inteiro: 631 ativos, 43 em risco, 325 churn) |
 | 4 | **Janeiro/2023 incompleto** (15 dias) | Marcação de mês parcial; comparar períodos equivalentes |
 | 5 | **Nenhuma proposta reprovada**: os status são etapas de funil | Limita análises de aprovação de crédito |
 | 6 | Horários gravados em **UTC** | Conversão para o horário de São Paulo |

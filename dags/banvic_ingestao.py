@@ -36,7 +36,7 @@ BUCKET_RAW = "raw"
 PREFIXO = "banvic"
 
 # Imagem do pipeline (carregada no cluster com kind load)
-IMAGEM_PIPELINE = "banvic-pipeline:0.3.0"
+IMAGEM_PIPELINE = "banvic-pipeline:0.4.0"
 
 # Contrato de dados: o export do ERP deve conter exatamente estas tabelas
 TABELAS_ESPERADAS = {

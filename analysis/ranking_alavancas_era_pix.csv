@@ -1,0 +1,10 @@
+ranking,fator,variavel,mudanca,efeito_pp,ic_inf_pp,ic_sup_pp,p_valor,significativo,tipo
+1,Conta na Agência Digital,digital,sim vs. não,-5.0793,-7.9595,-2.1992,0.0005,True,alavanca
+2,Usa Pix,usa_pix,sim vs. não,3.8899,-1.5702,9.3499,0.1626,False,alavanca
+3,Tempo de relacionamento,anos_relacionamento,+1 desvio-padrão (≈ 2.26),-3.7196,-5.1523,-2.2869,0.0,True,perfil
+4,Variedade de produtos usados,categorias_usadas,+1 desvio-padrão (≈ 1.18),-1.6082,-3.4841,0.2678,0.0929,False,alavanca
+5,Idade,idade,+1 desvio-padrão (≈ 19.06),-1.4094,-2.8905,0.0718,0.0622,False,perfil
+6,Dias desde a última transação (controle),dias_sem_transacao,+1 desvio-padrão (≈ 17.51),-1.1849,-2.4528,0.0829,0.067,False,controle
+7,Propostas de crédito,propostas_credito,+1 desvio-padrão (≈ 1.29),0.6204,-0.7773,2.0181,0.3843,False,alavanca
+8,Frequência de uso (transações/mês),transacoes_mes,+1 desvio-padrão (≈ 1.34),-0.509,-2.2236,1.2055,0.5606,False,alavanca
+9,Ticket médio,log_ticket,+1 desvio-padrão (escala log),-0.4077,-2.5885,1.773,0.714,False,alavanca

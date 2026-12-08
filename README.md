@@ -20,11 +20,12 @@ Projeto da **Certificação Data Engineer by Indicium AI**. Toda a plataforma ro
 6. [Idempotência, falhas e monitoramento](#6-idempotência-falhas-e-monitoramento)
 7. [Segurança e segredos](#7-segurança-e-segredos)
 8. [Qualidade dos dados: achados](#8-qualidade-dos-dados-achados)
-9. [CI](#9-ci)
-10. [Decisões de arquitetura](#10-decisões-de-arquitetura)
-11. [Limitações conhecidas e próximos passos](#11-limitações-conhecidas-e-próximos-passos)
-12. [Solução de problemas](#12-solução-de-problemas)
-13. [Estrutura do repositório](#13-estrutura-do-repositório)
+9. [Dashboard e análise de alavancas](#9-dashboard-e-análise-de-alavancas)
+10. [CI](#10-ci)
+11. [Decisões de arquitetura](#11-decisões-de-arquitetura)
+12. [Limitações conhecidas e próximos passos](#12-limitações-conhecidas-e-próximos-passos)
+13. [Solução de problemas](#13-solução-de-problemas)
+14. [Estrutura do repositório](#14-estrutura-do-repositório)
 
 ---
 
@@ -204,7 +205,7 @@ terraform apply
 cd ../..
 ```
 
-O primeiro `apply` sobe só o MinIO; o segundo cria todo o resto (buckets, usuário de serviço, Postgres, Airflow). A separação existe porque o provider do MinIO precisa do MinIO **no ar** para configurar buckets e usuários (ver [limitações](#11-limitações-conhecidas-e-próximos-passos)).
+O primeiro `apply` sobe só o MinIO; o segundo cria todo o resto (buckets, usuário de serviço, Postgres, Airflow). A separação existe porque o provider do MinIO precisa do MinIO **no ar** para configurar buckets e usuários (ver [limitações](#12-limitações-conhecidas-e-próximos-passos)).
 
 A instalação do Airflow leva alguns minutos. Ao final, o Terraform mostra os endereços de acesso:
 
@@ -453,7 +454,32 @@ Reexecutar o pipeline para o mesmo dia produz exatamente o mesmo resultado.
 
 ---
 
-## 9. CI
+## 9. Dashboard e análise de alavancas
+
+Além do pipeline, a entrega inclui o painel comercial e a resposta à pergunta da CEO.
+
+**Dashboard (Power BI, `powerbi/banvic_power_bi.pbix`)**: 5 páginas sobre o schema `marts`, com cada gráfico intitulado pela pergunta que responde. A documentação completa (páginas, modelo semântico, medidas DAX e regras) está em **[`docs/dashboard.md`](docs/dashboard.md)**.
+
+| Página | Pergunta |
+|---|---|
+| Visão comercial | Os clientes estão usando mais o banco? |
+| Churn e retenção | Estamos mantendo os clientes ativos? |
+| Onde agir | Onde e com quem agir agora? |
+| Alavancas | Onde investir no próximo trimestre? |
+
+**Análise de alavancas (`analysis/`)**: regressão logística sobre fotos mensais da base (2016–2022), que compara clientes da mesma época e mede, com intervalo de confiança de 95%, quanto cada fator muda a chance de o cliente continuar ativo em 90 dias. Desenho, resultados e leitura estão em **[`analysis/README.md`](analysis/README.md)**.
+
+Principais respostas:
+
+- **As transações por cliente não cresceram:** ficaram entre 4 e 5 por mês de 2013 a 2022.
+- **31,5% da base está em churn** na data de corte.
+- **Nenhuma alavanca de produto (Pix, crédito, cross-sell) tem efeito comprovado.** O "efeito do Pix" (+10,4 p.p.) desaparece quando se comparam clientes da mesma época: era efeito do tempo, e não do produto.
+- **Os efeitos comprovados são de perfil e canal:** o engajamento cai com o tempo de casa, e a Agência Digital retém menos que as físicas quando se comparam clientes de mesmo perfil.
+- **Para garantir retorno:** um piloto com grupo de controle sorteado.
+
+---
+
+## 10. CI
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml): quatro verificações em paralelo a cada pull request, **sem precisar do cluster**, com as mesmas versões do ambiente.
 
@@ -468,7 +494,7 @@ Os testes de DAG protegem decisões de projeto contra alterações acidentais no
 
 ---
 
-## 10. Decisões de arquitetura
+## 11. Decisões de arquitetura
 
 | Decisão | Por quê |
 |---|---|
@@ -489,7 +515,7 @@ Os testes de DAG protegem decisões de projeto contra alterações acidentais no
 
 ---
 
-## 11. Limitações conhecidas e próximos passos
+## 12. Limitações conhecidas e próximos passos
 
 Esta é uma prova de conceito local. Num ambiente de produção, os próximos passos seriam:
 
@@ -506,7 +532,7 @@ Esta é uma prova de conceito local. Num ambiente de produção, os próximos pa
 
 ---
 
-## 12. Solução de problemas
+## 13. Solução de problemas
 
 | Sintoma | Causa e solução |
 |---|---|
@@ -522,20 +548,22 @@ Esta é uma prova de conceito local. Num ambiente de produção, os próximos pa
 
 ---
 
-## 13. Estrutura do repositório
+## 14. Estrutura do repositório
 
 ```
 banvic-data-platform/
 ├── .github/workflows/ci.yml      CI (GitHub Actions)
+├── analysis/                     Análise estatística das alavancas (Python)
 ├── dags/                         DAGs do Airflow
 ├── data/source/                  Export de exemplo do ERP (banvic_data.zip)
 ├── dbt/                          Projeto dbt (staging, marts, testes, macros)
 ├── docker/Dockerfile             Imagem banvic-pipeline (Meltano + dbt)
-├── docs/                         Evidências e notas
+├── docs/                         Evidências, notas e documentação do dashboard
 ├── infra/
 │   ├── kind/kind-config.yaml     Cluster local
 │   └── terraform/                Toda a plataforma (+ módulo postgres e values do Airflow)
 ├── meltano/meltano.yml           Extração e carga
+├── powerbi/                      Dashboard (banvic_power_bi.pbix), tema e ícones
 ├── scripts/entrega_erp.ps1       Simulação do ERP
 ├── tests/dags/                   Testes de integridade das DAGs
 ├── .env.example                  Modelo de variáveis locais

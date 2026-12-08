@@ -29,10 +29,21 @@ primeira_transacao as (
     group by cod_cliente
 ),
 
+-- Agencia do cliente: a da sua conta. Hoje cada cliente tem uma unica conta;
+-- se passar a ter mais de uma, vale a mais antiga.
+agencia_cliente as (
+    select distinct on (cod_cliente)
+        cod_cliente,
+        cod_agencia
+    from {{ ref('stg_banvic__contas') }}
+    order by cod_cliente, aberta_em_utc
+),
+
 -- Grade completa: todo cliente em todo mes desde a sua primeira transacao
 grade as (
     select
         primeira_transacao.cod_cliente,
+        agencia_cliente.cod_agencia,
         meses.inicio_mes,
         meses.mes_parcial,
         least(
@@ -42,6 +53,8 @@ grade as (
     from primeira_transacao
     inner join meses
         on meses.inicio_mes >= primeira_transacao.primeiro_mes
+    left join agencia_cliente
+        on agencia_cliente.cod_cliente = primeira_transacao.cod_cliente
 ),
 
 movimento_mensal as (
@@ -73,6 +86,7 @@ acumulado as (
 select
     cod_cliente || '_' || to_char(inicio_mes, 'YYYYMM')  as id_cliente_mes,
     cod_cliente,
+    cod_agencia,
     inicio_mes,
     mes_parcial,
     inicio_mes = date_trunc('month', {{ data_corte() }})::date as mes_da_data_corte,
